@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Расписание И-26-1</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f2f4f8;
+      color: #111;
+    }
+
+    .header {
+      padding: 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 8px;
+      border: none;
+      border-radius: 12px;
+      background: #eef2ff;
+      color: #1d4ed8;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    button.active {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .content {
+      padding: 12px;
+    }
+
+    iframe {
+      width: 100%;
+      height: calc(100vh - 150px);
+      border: none;
+      border-radius: 16px;
+      background: #ffffff;
+    }
+
+    .fallback {
+      display: none;
+      padding: 20px;
+      text-align: center;
+      background: #ffffff;
+      border-radius: 16px;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 12px 18px;
+      background: #1d4ed8;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <h1>📅 Расписание И-26-1</h1>
+  </div>
+
+  <div class="buttons">
+    <button id="yesterday">Вчера</button>
+    <button id="today" class="active">Сегодня</button>
+    <button id="tomorrow">Завтра</button>
+  </div>
+
+  <div class="content">
+    <iframe id="schedule" src=""></iframe>
+
+    <div class="fallback" id="fallback">
+      <p>
+        Сайт колледжа не разрешает показывать расписание внутри Mini App.
+      </p>
+
+      <a id="openLink" href="#" target="_blank">
+        Открыть расписание
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const group = "И-26-1";
+    const base = "https://www.pilot-ipek.ru/rasp/";
+
+    const frame = document.getElementById("schedule");
+    const fallback = document.getElementById("fallback");
+    const openLink = document.getElementById("openLink");
+
+    const buttons = {
+      yesterday: document.getElementById("yesterday"),
+      today: document.getElementById("today"),
+      tomorrow: document.getElementById("tomorrow")
+    };
+
+    function getUrl(offset) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+
+      return `${base}?d=${year}-${month}-${day}&sel=${encodeURIComponent(group)}`;
+    }
+
+    function showSchedule(offset) {
+      const url = getUrl(offset);
+
+      for (const key in buttons) {
+        buttons[key].classList.remove("active");
+      }
+
+      if (offset === -1) buttons.yesterday.classList.add("active");
+      if (offset === 0) buttons.today.classList.add("active");
+      if (offset === 1) buttons.tomorrow.classList.add("active");
+
+      frame.src = url;
+      openLink.href = url;
+    }
+
+    buttons.yesterday.onclick = () => showSchedule(-1);
+    buttons.today.onclick = () => showSchedule(0);
+    buttons.tomorrow.onclick = () => showSchedule(1);
+
+    frame.onerror = () => {
+      frame.style.display = "none";
+      fallback.style.display = "block";
+    };
+
+    showSchedule(0);
+  </script>
+</body>
+</html>
